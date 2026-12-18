@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Currency\Jobs\FetchBankRatesJob;
 use App\Modules\Currency\Jobs\FetchBvfbTradesJob;
 use App\Modules\Currency\Jobs\FetchNbrbRatesJob;
 use Illuminate\Foundation\Inspiring;
@@ -12,3 +13,4 @@ Artisan::command('inspire', function () {
 
 Schedule::call(fn () => FetchNbrbRatesJob::dispatchSync())->dailyAt('08:05')->name('fetch-nbrb-rates');
 Schedule::call(fn () => FetchBvfbTradesJob::dispatchSync())->weekdays()->everyFiveMinutes()->between('10:00', '13:20')->name('fetch-bvfb-trades');
+Schedule::call(fn () => FetchBankRatesJob::dispatchSync())->weekdays()->everyFifteenMinutes()->name('fetch-bank-rates');

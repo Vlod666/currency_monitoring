@@ -70,7 +70,7 @@ class BankRateParser
         // на myfin есть дублирование филиалов
         $unique = [];
         foreach ($result as $item) {
-            $key = $item['address'];
+            $key = $item['url'];
             if (!isset($unique[$key])) {
                 $unique[$key] = $item;
             }
@@ -119,7 +119,7 @@ class BankRateParser
         $numbers = [];
         foreach ($cells as $cell) {
             $clean = str_replace([' ', ','], ['', '.'], $cell);
-            if (preg_match('/^\d+\.\d+$/', $clean)) {
+            if (preg_match('/^\d+(?:[.,]\d+)?$/', $clean)) {
                 $numbers[] = (float) $clean;
             }
         }

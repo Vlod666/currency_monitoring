@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Currency\Jobs;
+namespace App\Jobs;
 
-use App\Modules\Currency\Models\BvfbTrade;
-use App\Modules\Currency\Models\Currency;
-use App\Modules\Currency\Services\BvfbParser;
+use App\Models\BvfbTrade;
+use App\Models\Currency;
+use App\Services\BvfbParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -24,7 +24,7 @@ class FetchBvfbTradesJob implements ShouldQueue
         $now = now();
         $isWeekday = $now->isWeekday();
         $isTradingHours = $now->between(
-            $now->copy()->setTime(10, 0),
+            $now->copy()->setTime(10, 30),
             $now->copy()->setTime(13, 20)
         );
 

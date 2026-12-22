@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Modules\Currency\Models\Currency;
+use App\Models\Currency;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 

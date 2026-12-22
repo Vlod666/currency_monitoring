@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Currency\Jobs;
+namespace App\Jobs;
 
-use App\Modules\Currency\Models\BankRate;
-use App\Modules\Currency\Models\Currency;
-use App\Modules\Currency\Services\BankRateParser;
+use App\Models\BankRate;
+use App\Models\Currency;
+use App\Services\BankRateParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

@@ -1,23 +1,25 @@
 <?php
 
-namespace App\Modules\Currency\Models;
+namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class NbrbRate extends Model
+class BankRate extends Model
 {
     protected $fillable = [
         'currency_id',
-        'rate',
-        'official_rate',
-        'rate_date',
+        'bank_name',
+        'address',
+        'city',
+        'url',
+        'buy_rate',
+        'sell_rate',
     ];
 
     protected $casts = [
-        'rate' =>'decimal:4',
-        'official_rate' =>'decimal:4',
-        'rate_date' =>'date',
+        'buy_rate' => 'decimal:4',
+        'sell_rate' => 'decimal:4',
     ];
 
     public function currency(): BelongsTo

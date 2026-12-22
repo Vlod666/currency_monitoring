@@ -2,9 +2,9 @@
 
 namespace App\Console\Commands;
 
-use App\Modules\Currency\Helpers\TelegramDataBuildHelper;
-use App\Modules\Currency\Models\CurrencySubscriber;
-use App\Modules\Currency\Services\TelegramNotifier;
+use App\Helpers\TelegramDataBuildHelper;
+use App\Models\CurrencySubscriber;
+use App\Services\TelegramNotifier;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -15,12 +15,13 @@ use Telegram\Bot\Api;
 class CurrencyTelegramPoll extends Command
 {
     private const HELP_TEXT = "Доступные команды:\n"
-            . "/nbrb — курс НБРБ\n"
-            . "/bvfb — биржевые торги\n"
-            . "/best usd buy — лучший курс покупки USD\n"
-            . "/best usd sell — лучший курс продажи USD\n"
-            . "/subscribe — подписаться на ежедневную сводку\n"
-            . "/unsubscribe — отписаться";
+        . "/nbrb — курс НБРБ\n"
+        . "/bvfb — биржевые торги\n"
+        . "/best usd buy — лучший курс покупки USD\n"
+        . "/best usd sell — лучший курс продажи USD\n"
+        . "/chart usd — график НБРБ USD\n"
+        . "/subscribe — подписаться на ежедневную сводку\n"
+        . "/unsubscribe — отписаться";
 
     public function handle(): void
     {
@@ -64,6 +65,7 @@ class CurrencyTelegramPoll extends Command
             $text === '/nbrb' => $this->sendNbrb($chatId),
             $text === '/bvfb' => $this->sendBvfb($chatId),
             str_starts_with($text, '/best') => $this->sendBest($chatId, $text),
+            str_starts_with($text, '/chart') => $this->sendChartNbrb($chatId, $text),
             $text === '/subscribe' => $this->subscribe($chatId),
             $text === '/unsubscribe' => $this->unsubscribe($chatId),
             default => TelegramNotifier::send($chatId, "Неизвестная команда.\n" . self::HELP_TEXT),
@@ -88,7 +90,7 @@ class CurrencyTelegramPoll extends Command
             ['chat_id' => $chatId],
             ['is_active' => true]
         );
-        TelegramNotifier::send($chatId, '✅ Вы подписаны на ежедневную сводку (09:00)');
+        TelegramNotifier::send($chatId, '✅ Вы подписаны на ежедневную сводку (13:15)');
     }
 
     private function unsubscribe(int $chatId): void
@@ -120,5 +122,20 @@ class CurrencyTelegramPoll extends Command
         }
 
         TelegramNotifier::send($chatId, $bests, ['parse_mode' => 'HTML']);
+    }
+
+    private function sendChartNbrb(int $chatId, string $text): void
+    {
+        $parts = explode(' ', $text);
+        $abbr = strtoupper($parts[1] ?? 'USD');
+        $caption = "Курс $abbr за 10 дней";
+
+        $url = TelegramDataBuildHelper::generateNbrbChart($abbr, 10);
+        if (!$url) {
+            TelegramNotifier::send($chatId, "Нет данных");
+            return;
+        }
+
+        TelegramNotifier::sendPhoto($chatId, $url, $caption);
     }
 }

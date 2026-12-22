@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Modules\Currency\Services;
+namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;

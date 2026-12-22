@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Modules\Currency\Jobs;
+namespace App\Jobs;
 
-use App\Modules\Currency\Models\Currency;
-use App\Modules\Currency\Models\NbrbRate;
-use App\Modules\Currency\Services\NbrbParser;
+use App\Models\Currency;
+use App\Models\NbrbRate;
+use App\Services\NbrbParser;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

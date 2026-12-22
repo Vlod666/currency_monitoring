@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Modules\Currency\Helpers;
+namespace App\Helpers;
 
-use App\Modules\Currency\Models\BankRate;
-use App\Modules\Currency\Models\BvfbTrade;
-use App\Modules\Currency\Models\Currency;
-use App\Modules\Currency\Models\NbrbRate;
+use App\Models\BankRate;
+use App\Models\BvfbTrade;
+use App\Models\Currency;
+use App\Models\NbrbRate;
+use QuickChart;
 
 class TelegramDataBuildHelper
 {
@@ -82,5 +83,52 @@ class TelegramDataBuildHelper
         }
 
         return $msg;
+    }
+
+    public static function generateNbrbChart(string $abbreviation, int $days = 10): string
+    {
+        $currency = Currency::where('abbreviation', $abbreviation)->firstOrFail();
+
+        $rates = NbrbRate::where('currency_id', $currency->id)
+            ->where('rate_date', '>=', now()->subDays($days))
+            ->orderBy('rate_date')
+            ->get();
+
+        $labels = $rates->map(fn ($r) => $r->rate_date->format('d.m'))->toArray();
+        $data = $rates->map(fn ($r) => (float) $r->official_rate)->toArray();
+
+        $chart = new QuickChart([
+            'width' => 600,
+            'height' => 300,
+            'backgroundColor' => '#ffffff',
+        ]);
+
+        $chart->setConfig([
+            'type' => 'line',
+            'data' => [
+                'labels' => $labels,
+                'datasets' => [[
+                    'label' => $abbreviation . '/BYN',
+                    'data' => $data,
+                    'borderColor' => '#2563eb',
+                    'backgroundColor' => 'rgba(37, 99, 235, 0.1)',
+                    'fill' => true,
+                    'tension' => 0.3,
+                ]],
+            ],
+            'options' => [
+                'plugins' => [
+                    'title' => [
+                        'display' => true,
+                        'text' => "Курс НБРБ {$abbreviation} за {$days} дней",
+                    ],
+                ],
+                'scales' => [
+                    'y' => ['ticks' => ['callback' => 'function(v){return v.toFixed(4)}']],
+                ],
+            ],
+        ]);
+
+        return $chart->getUrl(); // возвращает URL изображения
     }
 }

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Modules\Currency\Jobs;
+namespace App\Jobs;
 
-use App\Modules\Currency\Helpers\TelegramDataBuildHelper;
+use App\Helpers\TelegramDataBuildHelper;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

@@ -16,4 +16,4 @@ Schedule::call(fn () => FetchNbrbRatesJob::dispatchSync())->dailyAt('08:05')->na
 Schedule::call(fn () => FetchBvfbTradesJob::dispatchSync())->weekdays()->everyFiveMinutes()->between('10:30', '13:20')->name('fetch-bvfb-trades');
 Schedule::call(fn () => FetchBankRatesJob::dispatchSync())->everyFifteenMinutes()->between('8:00', '23:00')->name('fetch-bank-rates');
 
-Schedule::call(fn () => SendDailyDigestJob::dispatch())->dailyAt('13:15');
+Schedule::call(fn () => SendDailyDigestJob::dispatch())->dailyAt('13:15')->name('send-daily-digest');

@@ -8,7 +8,10 @@ use App\Services\TelegramNotifier;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Api;
+use Telegram\Bot\Exceptions\TelegramResponseException;
+use Throwable;
 
 #[Signature('app:currency-telegram-poll')]
 #[Description('launch currency-telegram-poll')]
@@ -31,14 +34,32 @@ class CurrencyTelegramPoll extends Command
         $this->info('Polling started...');
 
         while (true) {
-            $updates = $telegram->getUpdates([
-                'offset' => $lastUpdateId + 1,
-                'timeout' => 30,
-            ]);
+            try {
+                $updates = $telegram->getUpdates([
+                    'offset' => $lastUpdateId + 1,
+                    'timeout' => 30,
+                ]);
 
-            foreach ($updates as $update) {
-                $lastUpdateId = $update->getUpdateId();
-                $this->handleUpdate($update);
+                foreach ($updates as $update) {
+                    $lastUpdateId = $update->getUpdateId();
+
+                    $this->handleUpdate($update);
+                }
+            } catch (TelegramResponseException $e) {
+                // Ошибка Telegram API (502, 429, таймаут и т.п.)
+                Log::warning('Telegram getUpdates failed', [
+                    'error' => $e->getMessage(),
+                    'code' => $e->getCode(),
+                ]);
+
+                sleep(5); 
+            } catch (Throwable $e) {
+                // Любая другая ошибка
+                Log::error('Telegram polling error', [
+                    'error' => $e->getMessage(),
+                ]);
+
+                sleep(5);
             }
         }
     }
